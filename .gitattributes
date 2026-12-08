@@ -1,0 +1,2 @@
+# Keep GitHub language stats about the source code: the notebooks store large chart outputs.
+*.ipynb linguist-documentation
