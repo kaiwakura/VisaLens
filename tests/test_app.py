@@ -85,7 +85,7 @@ def test_company_without_student_lists_says_unknown_not_zero():
     at.run()
     assert not at.exception
     text = _markdown(at)
-    assert "No CPT or OPT counts" in text and "top-200 lists" in text
+    assert "No CPT or OPT counts" in text and "200 largest" in text
     assert "0 students" not in text
 
 

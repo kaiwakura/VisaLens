@@ -122,7 +122,6 @@ div[data-testid="stDataFrame"] {{background: #fff; border-radius: 12px;}}
 .vl-hero {{text-align: center; padding: 3rem 0 1.4rem 0;}}
 .vl-hero h1 {{font-size: 3rem; line-height: 1.08; margin: 0 0 0.8rem 0; padding: 0;
   font-weight: 800;}}
-.vl-hero p {{font-size: 1.1rem; color: {MUTED_TEXT}; max-width: 660px; margin: 0 auto;}}
 /* Search results */
 .vl-result {{display: flex; align-items: center; gap: 12px;}}
 .vl-result-name {{font-weight: 700; font-size: 1.04rem; color: {TEXT};}}
@@ -199,7 +198,6 @@ div[data-testid="stDataFrame"] {{background: #fff; border-radius: 12px;}}
   .vl-stu + .vl-stu {{border-left: none; padding-left: 0; border-top: 1px solid {SOFT};
     margin-top: 8px; padding-top: 10px;}}
   .vl-stu-num {{font-size: 2.8rem;}}
-  .vl-hero p {{font-size: 0.98rem;}}
   .vl-company h1 {{font-size: 1.55rem;}}
   .vl-card {{padding: 14px 18px 10px 18px;}}
   .vl-hero-slot {{min-height: 0;}}
@@ -340,11 +338,6 @@ OUTLOOK_SHORT = {
     "F": "Very weak",
     "N/A": "Not scored",
 }
-STATUS_TEXT = {  # student record status -> (pill text, pill colors key)
-    "Recent": ("Recent · on the 2024 lists", "Recent"),
-    "Historical": ("Older records only", "Historical"),
-    "Not listed": ("Not on ICE's top-200 lists", "No public information"),
-}
 
 
 def status_pill(status: str, years: str = "") -> str:
@@ -410,8 +403,6 @@ def _program_block(label: str, se: StudentEmployment, program: str) -> str:
 
 def student_section(se: StudentEmployment, more: str) -> None:
     """CPT and OPT/STEM OPT counts from ICE's lists, shown before every grade."""
-    text, key = STATUS_TEXT[se.status]
-    bg, fg = STATUS_COLORS[key]
     if se.listed:
         body = (
             '<div class="vl-stu-grid">'
@@ -428,8 +419,7 @@ def student_section(se: StudentEmployment, more: str) -> None:
         )
     st.markdown(
         '<div class="vl-students"><div class="vl-students-head">'
-        '<div class="vl-card-title">International Student Employment</div>'
-        f'<span class="vl-pill" style="background:{bg};color:{fg}">{esc(text)}</span></div>'
+        '<div class="vl-card-title">International Student Employment</div></div>'
         + body
         + _learn_more(more)
         + "</div>",

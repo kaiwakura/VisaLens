@@ -84,9 +84,7 @@ def _use_example() -> None:
 # --- homepage ------------------------------------------------------------------------------
 def render_home(store: AppStore) -> None:
     st.markdown(
-        '<div class="vl-hero"><h1>Find companies that<br>hire international students</h1>'
-        "<p>See where students have worked on CPT internships and OPT, how well a company "
-        "fits your field, and its H-1B and green card sponsorship record.</p></div>",
+        '<div class="vl-hero"><h1>Find companies that<br>hire international students</h1></div>',
         unsafe_allow_html=True,
     )
     _, mid, _ = st.columns([1, 5, 1])
