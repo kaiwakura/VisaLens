@@ -1,0 +1,11 @@
+# Runtime dependencies for the app (also used by Streamlit Community Cloud).
+# The app queries the prebuilt parquet tables in data/app/ with DuckDB; it never trains or
+# scores models. Keep ranges aligned with pyproject.toml; use Python 3.11 or newer.
+# Streamlit 1.68+ is needed for the app's navigation bar, search box and layout features.
+streamlit>=1.68,<2
+pandas>=2.2,<4
+numpy>=1.26,<3
+duckdb>=1.0,<3
+plotly>=5.20,<8
+rapidfuzz>=3.6,<4
+PyYAML>=6.0,<7

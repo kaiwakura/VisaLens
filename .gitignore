@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.venv-*/
+venv/
+*.egg
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Data: raw and intermediate files are reproducible via scripts/download_data.sh + make data
+data/raw
+data/interim
+data/processed/*
+!data/processed/.gitkeep
+*.part
+
+# Secrets and local config
+.env
+.streamlit/secrets.toml
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Transfer archives and scratch files
+*.tar.gz
+*.tgz
+*.zip
+*.log
+
+# Personal notes
+docs/interview_prep.md

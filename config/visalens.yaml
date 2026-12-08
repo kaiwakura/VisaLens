@@ -1,0 +1,30 @@
+# Central configuration for the VisaLens pipeline. Paths are relative to the repo root.
+paths:
+  raw: data/raw
+  interim: data/interim
+  processed: data/processed
+  app_data: data/app
+  artifacts: artifacts
+
+years:
+  uscis: [2014, 2026]      # USCIS H-1B Employer Data Hub fiscal years
+  lca: [2014, 2026]        # DOL LCA disclosure: annual files FY2014-2019, quarterly from FY2020
+  perm: [2014, 2026]       # DOL PERM disclosure (one file per year; two layouts in FY2024)
+
+data_as_of:
+  uscis: "2026-09-30"
+  lca: "2026-09-30"
+  perm: "2026-09-30"
+
+entity_matching:
+  fuzzy_threshold: 94       # rapidfuzz token_sort_ratio needed to propose a cross-source match
+  require_same_state: true  # fuzzy matches must share an employer state
+
+model:
+  random_seed: 42
+  # Origin year t = the last fiscal year whose data is used to build features.
+  # The label is observed in t + 1.
+  first_origin: 2016          # needs FY2014-2016 history for 3-year features
+  cv_validation_origins: [2021, 2022, 2023]   # expanding-window folds used for model selection
+  test_origins: [2024, 2025]  # never used for selection or tuning
+  min_history_for_display: 2             # years of observed activity required to show a prediction

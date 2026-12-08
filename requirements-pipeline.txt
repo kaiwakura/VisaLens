@@ -1,0 +1,16 @@
+# Full pipeline: data processing, model training, notebooks, tests. Tested with Python 3.13.
+-r requirements.txt
+pyarrow==26.0.1
+scikit-learn==1.9.1
+xgboost==3.4.1
+shap==0.54.1
+joblib==1.6.0
+python-calamine==0.10.0
+pdfplumber==0.11.10
+matplotlib==3.11.2
+seaborn==0.13.2
+jupyter==1.1.1
+nbconvert==7.17.2
+nbformat==5.11.1
+pytest==9.1.1
+ruff==0.17.6

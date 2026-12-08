@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>VisaLens: DOL downloads</title>
+<style>
+body{font:15px/1.5 -apple-system,system-ui,sans-serif;max-width:920px;margin:2rem auto;padding:0 1rem;color:#222}
+button{font:inherit;padding:.45rem .9rem;margin:.2rem .4rem .2rem 0;border-radius:6px;border:1px solid #2457A6;background:#2457A6;color:#fff;cursor:pointer}
+button.secondary{background:#fff;color:#2457A6} button:disabled{opacity:.5;cursor:default}
+table{border-collapse:collapse;width:100%;margin-top:1rem} td,th{border-bottom:1px solid #eee;padding:.25rem .4rem;text-align:left}
+td:nth-child(2){text-align:right;white-space:nowrap} .st{color:#2a7a2a;width:6rem} code{background:#f3f3f3;padding:0 .25rem}
+#log{font-weight:600}
+</style></head><body>
+<h1>VisaLens: DOL disclosure downloads</h1>
+<p>DOL blocks scripted downloads, so these files are downloaded by your browser. Source page:
+<a href="https://www.dol.gov/agencies/eta/foreign-labor/performance">OFLC Performance Data</a>.
+Generated from <code>scripts/dol_manifest.csv</code>, which also holds each file's official size for the integrity check.</p>
+<ol>
+<li>Open this page in <b>Chrome</b> (recommended) or Safari and click <b>Download all</b>. The first time, the browser asks
+whether this page may download multiple files: choose <b>Allow</b>. Files go to your normal Downloads folder.</li>
+<li>Wait until every download has finished (about 4.7 GB; keep at least 15 GB free for processing).</li>
+<li>From the VisaLens folder run <code>python3 scripts/import_dol_downloads.py</code>. It moves the files into
+<code>data/raw/lca</code> and <code>data/raw/perm</code>, checks each size against DOL's, and lists anything missing or incomplete.
+Run it again after re-downloading those files.</li>
+</ol>
+<p><b>Why all quarterly LCA files are needed:</b> since FY2020, LCA quarterly files are not cumulative: almost all
+hold only that quarter's determinations (for example FY2021 Q3 is 290 MB and Q4 is 97 MB), so Q4 alone would lose about
+three quarters of the year. The few overlaps between files are removed by case number during processing.
+PERM and the FY2014&ndash;FY2019 LCA files are already one file per year.</p>
+<p>
+<button onclick="run('all')">Download all (48 files, 4.7 GB)</button><br>
+<button class="secondary" onclick="run('lca')">LCA FY2020&ndash;2026 (2.73 GB)</button>
+<button class="secondary" onclick="run('lca_hist')">LCA FY2014&ndash;2019 (1.03 GB)</button>
+<button class="secondary" onclick="run('perm')">PERM FY2014&ndash;2026 (0.97 GB)</button>
+</p>
+<p id="log"></p>
+<table><tr><th>File</th><th>Size</th><th></th></tr>
+<tr data-group="lca_hist"><td><a href="https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/H-1B_FY14_Q4.xlsx">H-1B_FY14_Q4.xlsx</a></td><td>106 MB</td><td class="st"></td></tr>
+<tr data-group="lca_hist"><td><a href="https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/H-1B_Disclosure_Data_FY15_Q4.xlsx">H-1B_Disclosure_Data_FY15_Q4.xlsx</a></td><td>151 MB</td><td class="st"></td></tr>
+<tr data-group="lca_hist"><td><a href="https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/H-1B_Disclosure_Data_FY16.xlsx">H-1B_Disclosure_Data_FY16.xlsx</a></td><td>144 MB</td><td class="st"></td></tr>
+<tr data-group="lca_hist"><td><a href="https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/H-1B_Disclosure_Data_FY17.xlsx">H-1B_Disclosure_Data_FY17.xlsx</a></td><td>172 MB</td><td class="st"></td></tr>
+<tr data-group="lca_hist"><td><a href="https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/H-1B_Disclosure_Data_FY2018_EOY.xlsx">H-1B_Disclosure_Data_FY2018_EOY.xlsx</a></td><td>178 MB</td><td class="st"></td></tr>
+<tr data-group="lca_hist"><td><a href="https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/H-1B_Disclosure_Data_FY2019.xlsx">H-1B_Disclosure_Data_FY2019.xlsx</a></td><td>283 MB</td><td class="st"></td></tr>
+<tr data-group="lca"><td><a href="https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/LCA_Disclosure_Data_FY2020_Q1.xlsx">LCA_Disclosure_Data_FY2020_Q1.xlsx</a></td><td>78 MB</td><td class="st"></td></tr>
+<tr data-group="lca"><td><a href="https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/LCA_Disclosure_Data_FY2020_Q2.xlsx">LCA_Disclosure_Data_FY2020_Q2.xlsx</a></td><td>77 MB</td><td class="st"></td></tr>
+<tr data-group="lca"><td><a href="https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/LCA_Disclosure_Data_FY2020_Q3.xlsx">LCA_Disclosure_Data_FY2020_Q3.xlsx</a></td><td>93 MB</td><td class="st"></td></tr>
+<tr data-group="lca"><td><a href="https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/LCA_Disclosure_Data_FY2020_Q4.xlsx">LCA_Disclosure_Data_FY2020_Q4.xlsx</a></td><td>56 MB</td><td class="st"></td></tr>
+<tr data-group="lca"><td><a href="https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/LCA_Disclosure_Data_FY2021_Q1.xlsx">LCA_Disclosure_Data_FY2021_Q1.xlsx</a></td><td>60 MB</td><td class="st"></td></tr>
+<tr data-group="lca"><td><a href="https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/LCA_Disclosure_Data_FY2021_Q2.xlsx">LCA_Disclosure_Data_FY2021_Q2.xlsx</a></td><td>165 MB</td><td class="st"></td></tr>
+<tr data-group="lca"><td><a href="https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/LCA_Disclosure_Data_FY2021_Q3.xlsx">LCA_Disclosure_Data_FY2021_Q3.xlsx</a></td><td>290 MB</td><td class="st"></td></tr>
+<tr data-group="lca"><td><a href="https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/LCA_Disclosure_Data_FY2021_Q4.xlsx">LCA_Disclosure_Data_FY2021_Q4.xlsx</a></td><td>97 MB</td><td class="st"></td></tr>
+<tr data-group="lca"><td><a href="https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/LCA_Disclosure_Data_FY2022_Q1.xlsx">LCA_Disclosure_Data_FY2022_Q1.xlsx</a></td><td>56 MB</td><td class="st"></td></tr>
+<tr data-group="lca"><td><a href="https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/LCA_Disclosure_Data_FY2022_Q2.xlsx">LCA_Disclosure_Data_FY2022_Q2.xlsx</a></td><td>71 MB</td><td class="st"></td></tr>
+<tr data-group="lca"><td><a href="https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/LCA_Disclosure_Data_FY2022_Q3.xlsx">LCA_Disclosure_Data_FY2022_Q3.xlsx</a></td><td>109 MB</td><td class="st"></td></tr>
+<tr data-group="lca"><td><a href="https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/LCA_Disclosure_Data_FY2022_Q4.xlsx">LCA_Disclosure_Data_FY2022_Q4.xlsx</a></td><td>56 MB</td><td class="st"></td></tr>
+<tr data-group="lca"><td><a href="https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/LCA_Disclosure_Data_FY2023_Q1.xlsx">LCA_Disclosure_Data_FY2023_Q1.xlsx</a></td><td>78 MB</td><td class="st"></td></tr>
+<tr data-group="lca"><td><a href="https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/LCA_Disclosure_Data_FY2023_Q2.xlsx">LCA_Disclosure_Data_FY2023_Q2.xlsx</a></td><td>147 MB</td><td class="st"></td></tr>
+<tr data-group="lca"><td><a href="https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/LCA_Disclosure_Data_FY2023_Q3.xlsx">LCA_Disclosure_Data_FY2023_Q3.xlsx</a></td><td>117 MB</td><td class="st"></td></tr>
+<tr data-group="lca"><td><a href="https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/LCA_Disclosure_Data_FY2023_Q4.xlsx">LCA_Disclosure_Data_FY2023_Q4.xlsx</a></td><td>86 MB</td><td class="st"></td></tr>
+<tr data-group="lca"><td><a href="https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/LCA_Disclosure_Data_FY2024_Q1.xlsx">LCA_Disclosure_Data_FY2024_Q1.xlsx</a></td><td>53 MB</td><td class="st"></td></tr>
+<tr data-group="lca"><td><a href="https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/LCA_Disclosure_Data_FY2024_Q2.xlsx">LCA_Disclosure_Data_FY2024_Q2.xlsx</a></td><td>66 MB</td><td class="st"></td></tr>
+<tr data-group="lca"><td><a href="https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/LCA_Disclosure_Data_FY2024_Q3.xlsx">LCA_Disclosure_Data_FY2024_Q3.xlsx</a></td><td>133 MB</td><td class="st"></td></tr>
+<tr data-group="lca"><td><a href="https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/LCA_Disclosure_Data_FY2024_Q4.xlsx">LCA_Disclosure_Data_FY2024_Q4.xlsx</a></td><td>83 MB</td><td class="st"></td></tr>
+<tr data-group="lca"><td><a href="https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/LCA_Disclosure_Data_FY2025_Q1.xlsx">LCA_Disclosure_Data_FY2025_Q1.xlsx</a></td><td>88 MB</td><td class="st"></td></tr>
+<tr data-group="lca"><td><a href="https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/LCA_Disclosure_Data_FY2025_Q2.xlsx">LCA_Disclosure_Data_FY2025_Q2.xlsx</a></td><td>107 MB</td><td class="st"></td></tr>
+<tr data-group="lca"><td><a href="https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/LCA_Disclosure_Data_FY2025_Q3.xlsx">LCA_Disclosure_Data_FY2025_Q3.xlsx</a></td><td>144 MB</td><td class="st"></td></tr>
+<tr data-group="lca"><td><a href="https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/LCA_Disclosure_Data_FY2025_Q4.xlsx">LCA_Disclosure_Data_FY2025_Q4.xlsx</a></td><td>79 MB</td><td class="st"></td></tr>
+<tr data-group="lca"><td><a href="https://www.dol.gov/media/LCA_Disclosure_Data_FY2026_Q1.xlsx">LCA_Disclosure_Data_FY2026_Q1.xlsx</a></td><td>61 MB</td><td class="st"></td></tr>
+<tr data-group="lca"><td><a href="https://www.dol.gov/media/LCA_Disclosure_Data_FY2026_Q2.xlsx">LCA_Disclosure_Data_FY2026_Q2.xlsx</a></td><td>81 MB</td><td class="st"></td></tr>
+<tr data-group="lca"><td><a href="https://www.dol.gov/media/LCA_Disclosure_Data_FY2026_Q3.xlsx">LCA_Disclosure_Data_FY2026_Q3.xlsx</a></td><td>122 MB</td><td class="st"></td></tr>
+<tr data-group="lca"><td><a href="https://www.dol.gov/media/LCA_Disclosure_Data_FY2026_Q4.xlsx">LCA_Disclosure_Data_FY2026_Q4.xlsx</a></td><td>80 MB</td><td class="st"></td></tr>
+<tr data-group="perm"><td><a href="https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/PERM_FY14_Q4.xlsx">PERM_FY14_Q4.xlsx</a></td><td>13 MB</td><td class="st"></td></tr>
+<tr data-group="perm"><td><a href="https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/PERM_Disclosure_Data_FY15_Q4.xlsx">PERM_Disclosure_Data_FY15_Q4.xlsx</a></td><td>56 MB</td><td class="st"></td></tr>
+<tr data-group="perm"><td><a href="https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/PERM_Disclosure_Data_FY16.xlsx">PERM_Disclosure_Data_FY16.xlsx</a></td><td>74 MB</td><td class="st"></td></tr>
+<tr data-group="perm"><td><a href="https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/PERM_Disclosure_Data_FY17.xlsx">PERM_Disclosure_Data_FY17.xlsx</a></td><td>58 MB</td><td class="st"></td></tr>
+<tr data-group="perm"><td><a href="https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/PERM_Disclosure_Data_FY2018_EOY.xlsx">PERM_Disclosure_Data_FY2018_EOY.xlsx</a></td><td>65 MB</td><td class="st"></td></tr>
+<tr data-group="perm"><td><a href="https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/PERM_FY2019.xlsx">PERM_FY2019.xlsx</a></td><td>60 MB</td><td class="st"></td></tr>
+<tr data-group="perm"><td><a href="https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/PERM_Disclosure_Data_FY2020.xlsx">PERM_Disclosure_Data_FY2020.xlsx</a></td><td>83 MB</td><td class="st"></td></tr>
+<tr data-group="perm"><td><a href="https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/PERM_Disclosure_Data_FY2021.xlsx">PERM_Disclosure_Data_FY2021.xlsx</a></td><td>93 MB</td><td class="st"></td></tr>
+<tr data-group="perm"><td><a href="https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/PERM_Disclosure_Data_FY2022_Q4.xlsx">PERM_Disclosure_Data_FY2022_Q4.xlsx</a></td><td>89 MB</td><td class="st"></td></tr>
+<tr data-group="perm"><td><a href="https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/PERM_Disclosure_Data_FY2023_Q4.xlsx">PERM_Disclosure_Data_FY2023_Q4.xlsx</a></td><td>95 MB</td><td class="st"></td></tr>
+<tr data-group="perm"><td><a href="https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/PERM_Disclosure_Data_FY2024_Q4.xlsx">PERM_Disclosure_Data_FY2024_Q4.xlsx</a></td><td>76 MB</td><td class="st"></td></tr>
+<tr data-group="perm"><td><a href="https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/PERM_Disclosure_Data_New_Form_FY2024_Q4.xlsx">PERM_Disclosure_Data_New_Form_FY2024_Q4.xlsx</a></td><td>14 MB</td><td class="st"></td></tr>
+<tr data-group="perm"><td><a href="https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/PERM_Disclosure_Data_FY2025_Q4.xlsx">PERM_Disclosure_Data_FY2025_Q4.xlsx</a></td><td>87 MB</td><td class="st"></td></tr>
+<tr data-group="perm"><td><a href="https://www.dol.gov/media/PERM_Disclosure_Data_FY2026_Q4.xlsx">PERM_Disclosure_Data_FY2026_Q4.xlsx</a></td><td>104 MB</td><td class="st"></td></tr>
+</table>
+<h3>Record layouts (optional, open individually)</h3>
+<ul>
+<li><a href="https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/FY26Q4/LCA_Record_Layout_FY2026_Q4.pdf">LCA record layout FY2026</a></li>
+<li><a href="https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/H-1B_FY19_Record_Layout.pdf">H-1B (LCA) record layout FY2019</a></li>
+<li><a href="https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/FY26Q4/PERM_Record_Layout_FY2026_Q4.pdf">PERM record layout FY2026</a></li>
+<li><a href="https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/PERM_New_Form_Record_Layout_FY2024_Q4.pdf">PERM new-form record layout FY2024</a></li>
+<li><a href="https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/PERM_FY19_Record_Layout.pdf">PERM record layout FY2019</a></li>
+</ul>
+<script>
+// Clicking a link to an .xlsx file downloads it without leaving this page.
+// One click every few seconds keeps the browser from dropping requests.
+async function run(group) {
+  const rows = [...document.querySelectorAll('tr[data-group]')]
+    .filter(r => group === 'all' || r.dataset.group === group);
+  document.querySelectorAll('button').forEach(b => b.disabled = true);
+  for (const [i, row] of rows.entries()) {
+    document.getElementById('log').textContent = `Starting ${i + 1} of ${rows.length}…`;
+    const a = document.createElement('a');
+    a.href = row.querySelector('a').href;
+    a.rel = 'noopener';
+    document.body.appendChild(a); a.click(); a.remove();
+    row.querySelector('.st').textContent = 'started';
+    await new Promise(r => setTimeout(r, 4000));
+  }
+  document.getElementById('log').textContent =
+    `All ${rows.length} downloads started. Wait for them to finish, then run the import script.`;
+  document.querySelectorAll('button').forEach(b => b.disabled = false);
+}
+</script>
+</body></html>
