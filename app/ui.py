@@ -401,8 +401,6 @@ def _program_block(label: str, se: StudentEmployment, program: str) -> str:
         lines.insert(0, f"{latest.opt:,} OPT · {latest.stem_opt:,} STEM OPT")
     if latest.year < RECENT_YEAR:
         lines.append(f"Not in the {RECENT_YEAR} top 200")
-    if program == "opt" and se.opt_cumulative:
-        lines.append(f"2003–2019 total: {se.opt_cumulative.students:,} students")
     meta = "".join(f'<div class="vl-stu-meta">{esc(t)}</div>' for t in lines)
     return (
         f'<div class="vl-stu">{head}<div class="vl-stu-num">{latest.students:,}</div>'
@@ -433,8 +431,8 @@ def student_section(se: StudentEmployment, more: str) -> None:
         '<div class="vl-card-title">International Student Employment</div>'
         f'<span class="vl-pill" style="background:{bg};color:{fg}">{esc(text)}</span></div>'
         + body
-        + '<div class="vl-limit">Past employment from ICE records · not a current hiring '
-        "policy or a promise to hire</div>" + _learn_more(more) + "</div>",
+        + _learn_more(more)
+        + "</div>",
         unsafe_allow_html=True,
     )
 

@@ -73,7 +73,6 @@ def test_dashboard_puts_student_employment_first_and_no_certainty():
     positions = [text.index(t) for t in order]
     assert positions == sorted(positions)
     assert "Internships (CPT)" in text and "OPT and STEM OPT" in text
-    assert "not a current hiring policy" in text
     assert "Choose your field" in text and "XGBoost" in text
     assert "not your hiring odds" in text
     assert [t.label for t in at.tabs][:2] == ["Student Employment", "H-1B Sponsorship"]
