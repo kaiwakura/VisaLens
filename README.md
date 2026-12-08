@@ -1,21 +1,22 @@
 <p align="center"><img src="app/assets/logo.svg" alt="VisaLens" width="220"></p>
 
-<p align="center"><b>Find companies that sponsor work visas.</b><br>
-Search any U.S. employer and see its H-1B sponsorship outlook, its record of hiring
-international students, and how often it hires in your field.</p>
+<p align="center"><b>Find companies that hire international students.</b><br>
+Search any U.S. employer and see how many students worked there on CPT internships and
+OPT, how well it fits your field, and its H-1B and green card sponsorship record.</p>
 
 <p align="center"><a href="https://visalens.streamlit.app/"><b>▶ Try the live app: visalens.streamlit.app</b></a></p>
 
 <p align="center">Version 1.0 · Python · XGBoost · SHAP · DuckDB · Streamlit</p>
 
-VisaLens is a career intelligence tool for international students. It turns official
-U.S. government disclosure data (USCIS, Department of Labor and ICE) into a simple company
-search, and adds a machine learning model that forecasts whether an employer will keep
-filing new H-1B petitions next year, with the reasons behind each forecast.
+VisaLens is a student-first career discovery tool for international students looking for
+internships and entry-level jobs. It turns official U.S. government data (ICE, USCIS and
+the Department of Labor) into a simple company search, and adds a machine learning model
+that forecasts whether an employer will keep filing new H-1B petitions next year, with
+the reasons behind each forecast.
 
 <p align="center">
   <img src="docs/images/home.png" alt="VisaLens home page" width="49%">
-  <img src="docs/images/dashboard.png" alt="Company page with three letter grades" width="49%">
+  <img src="docs/images/dashboard.png" alt="Company page: student employment first, then grades" width="49%">
 </p>
 
 ## Highlights
@@ -43,18 +44,21 @@ VisaLens keeps these apart and says what each number can and cannot tell you.
 ## What it does
 
 Search a company (type-ahead over 222,141 resolved H-1B petitioners and 169,461 more
-employers seen only in DOL filings) and the company page leads with three results:
+employers seen only in DOL filings). The company page is ordered by what matters most to a
+student applying now:
 
-| Card | What it shows | How it is computed |
+| Section | What it shows | Source and method |
 |---|---|---|
-| **Sponsorship Outlook** (A–F) | How likely the company is to file new H-1B petitions next fiscal year | XGBoost forecast, banded at 85 / 65 / 40 / 15% |
-| **Student Hiring History** (no letter) | Public records of CPT, OPT / STEM OPT and green card sponsorship for F-1 graduates, with reporting years | ICE SEVP top-employer lists and DOL PERM cases |
+| **International Student Employment** (first, no letter) | Students who worked there on CPT and on OPT / STEM OPT: latest count, rank in ICE's top 200, every year listed | ICE SEVP top-200 employer lists, 2017–2019 and 2024 |
 | **Career Compatibility** (A–F) | How much of the company's H-1B hiring is in your field | Certified LCAs for occupations linked to your major (CIP→SOC) or job title (O*NET) |
+| **H-1B Sponsorship Outlook** (A–F) | How likely the company is to file new H-1B petitions next fiscal year | XGBoost forecast, banded at 85 / 65 / 40 / 15% |
+| **Green Card Sponsorship** (no letter) | Green card applications filed for workers who were on an F-1 visa | DOL PERM cases, FY2015–FY2024 |
 
-Below the cards: key H-1B numbers, collapsible explanations (the SHAP factors behind the
-forecast and a glossary), and detailed records for H-1B history, jobs and salaries, green
-card filings, CPT / OPT and sources. A "How it works" page documents the data, model and
-grading rules.
+Detailed records follow in tabs: Student Employment (yearly CPT and OPT / STEM OPT charts,
+with unpublished years and unlisted years marked rather than drawn as zero), H-1B
+Sponsorship, Jobs & Salaries, Green Cards and Sources. A "How it works" page documents the
+data, model and grading rules. Student records show past employment, not whether a
+company accepts CPT or OPT today, and VisaLens never turns them into a hiring probability.
 
 Metrics that public data cannot support, such as the share of new hires who are
 sponsored, are shown as unavailable rather than estimated. See
@@ -63,9 +67,13 @@ sponsored, are shown as unavailable rather than estimated. See
 <details>
 <summary><b>More screenshots</b></summary>
 
-| Forecast explanation | Jobs and salaries | Phone |
+| Student employment records | H-1B sponsorship | Phone |
 |---|---|---|
-| ![SHAP factors behind the forecast](docs/images/forecast.png) | ![Roles and salaries from DOL LCA data](docs/images/roles.png) | ![Company page on a phone](docs/images/mobile.png) |
+| ![Yearly CPT and OPT counts](docs/images/students.png) | ![H-1B petition history](docs/images/h1b.png) | ![Company page on a phone](docs/images/mobile.png) |
+
+![SHAP factors behind the forecast](docs/images/forecast.png)
+
+![Roles and salaries from DOL LCA data](docs/images/roles.png)
 
 ![How it works page](docs/images/methodology.png)
 
@@ -189,10 +197,10 @@ Ingesting the DOL files and linking employers takes about 10 minutes, and traini
 
 ## Quality checks
 
-- `pytest`: 132 tests, including a test that changing future data never changes past
+- `pytest`: 140 tests, including a test that changing future data never changes past
   features, temporal-split and leakage-guard checks, metric and calibration checks,
-  entity-matching rules, SOC 2010→2018 harmonization, grading rules and Streamlit smoke
-  tests of both pages.
+  entity-matching rules, SOC 2010→2018 harmonization, grading and student-record rules,
+  and Streamlit smoke tests of both pages.
 - `ruff check` and `ruff format --check` pass.
 
 ## Deployment

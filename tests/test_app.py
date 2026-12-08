@@ -31,7 +31,7 @@ def test_home_renders():
     at.run()
     assert not at.exception
     assert at.selectbox(key="home_search") is not None
-    assert "Find companies that" in _markdown(at)
+    assert "hire international students" in _markdown(at)
 
 
 def test_typeahead_pick_opens_company():
@@ -40,7 +40,7 @@ def test_typeahead_pick_opens_company():
     at.selectbox(key="home_search").set_value("MICROSOFT").run()
     assert not at.exception
     assert at.query_params["company"] in ("MICROSOFT", ["MICROSOFT"])
-    assert "Sponsorship Outlook" in _markdown(at)
+    assert "International Student Employment" in _markdown(at)
 
 
 @pytest.mark.parametrize("query", ["microsoft", "univ of washington", "zzzz no such employer"])
@@ -59,18 +59,35 @@ def test_search_lists_readable_names():
     assert any(b.label == "View" for b in at.button)
 
 
-def test_dashboard_shows_three_cards_and_no_certainty():
+def test_dashboard_puts_student_employment_first_and_no_certainty():
     at = _app("MICROSOFT")
     at.run()
     assert not at.exception
     text = _markdown(at)
-    for title in ("Sponsorship Outlook", "Student Hiring History", "Career Compatibility"):
-        assert title in text
+    order = [
+        "International Student Employment",
+        "Career Compatibility",
+        "H-1B Sponsorship Outlook",
+        "Green Card Sponsorship",
+    ]
+    positions = [text.index(t) for t in order]
+    assert positions == sorted(positions)
+    assert "Internships (CPT)" in text and "OPT and STEM OPT" in text
+    assert "not a current hiring policy" in text
     assert "Choose your field" in text and "XGBoost" in text
     assert "not your hiring odds" in text
-    assert "In short:" in text
+    assert [t.label for t in at.tabs][:2] == ["Student Employment", "H-1B Sponsorship"]
     values = [m.value for m in at.metric]
     assert "100%" not in values and "0%" not in values
+
+
+def test_company_without_student_lists_says_unknown_not_zero():
+    at = _app("ZILLOW")
+    at.run()
+    assert not at.exception
+    text = _markdown(at)
+    assert "No CPT or OPT counts" in text and "top-200 lists" in text
+    assert "0 students" not in text
 
 
 def test_dashboard_grades_career_for_job_title():

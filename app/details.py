@@ -8,6 +8,7 @@ import plotly.graph_objects as go
 import streamlit as st
 import ui
 from ui import (
+    ACCENT,
     ACCENT_LIGHT,
     APPROVED,
     DENIED,
@@ -21,11 +22,17 @@ from ui import (
 
 from visalens.analytics.company import distribution, sponsorship_metrics
 from visalens.analytics.store import AppStore
+from visalens.analytics.students import (
+    RECENT_YEAR,
+    UNPUBLISHED_YEARS,
+    StudentEmployment,
+    annual_series,
+)
 from visalens.data.employer_names import readable_name
 
 
 def render_key_numbers(yearly: pd.DataFrame, perm_emp: pd.DataFrame) -> None:
-    """Three headline H-1B counts shown right under the grade cards."""
+    """Three headline H-1B counts at the top of the H-1B Sponsorship tab."""
     last = yearly.iloc[-1]
     year = int(last.fiscal_year)
     employees = None if perm_emp.empty else float(perm_emp["employer_num_employees"].iloc[0])
@@ -359,60 +366,154 @@ def render_perm(store: AppStore, eid: str, filters: dict) -> None:
         )
 
 
-def render_opt(store: AppStore, eid: str, refs: dict[str, pd.DataFrame]) -> None:
-    st.caption(
-        "CPT and OPT are work permissions that students hold themselves. They are not "
-        "employer sponsorship. ICE publishes employer names only for its top 200 employers "
-        "in each list."
+def _list_chart(series: pd.DataFrame, bars: list[tuple[str, str, str]], title: str) -> go.Figure:
+    """Bars for the published ICE list years only, with the 2020-2023 gap marked.
+
+    A year the employer is not listed has no bar and a "Not in top 200" note; it is never
+    drawn as zero.
+    """
+    labels = [str(y) for y in series["year"]]
+    gap_at = labels.index(str(RECENT_YEAR))
+    x = [*labels[:gap_at], UNPUBLISHED_YEARS, *labels[gap_at:]]
+    fig = go.Figure()
+    for col, name, color in bars:
+        values = [None if pd.isna(v) else int(v) for v in series[col]]
+        fig.add_bar(
+            x=x,
+            y=[*values[:gap_at], None, *values[gap_at:]],
+            name=name,
+            marker_color=color,
+            hovertemplate="%{x}: %{y:,} students<extra>" + name + "</extra>",
+        )
+    notes = [(UNPUBLISHED_YEARS, "Not published")] + [
+        (str(r.year), "Not in top 200") for r in series.itertuples() if not r.listed
+    ]
+    for xv, text in notes:
+        fig.add_annotation(
+            x=xv,
+            y=0,
+            yref="paper",
+            yanchor="bottom",
+            text=text,
+            showarrow=False,
+            font=dict(size=11, color="#8A97AB"),
+            textangle=-90 if len(x) > 6 else 0,
+        )
+    fig.update_layout(
+        barmode="group",
+        yaxis_title="Students",
+        xaxis=dict(type="category", categoryorder="array", categoryarray=x),
+        showlegend=len(bars) > 1,
     )
-    sevp = store.sevp(eid)
-    rows = []
-    for program, df in (("CPT", sevp["cpt"]), ("OPT and STEM OPT", sevp["opt"])):
-        for r in df.itertuples():
-            cumulative = r.scope == "cumulative"
-            count = r.cpt if program == "CPT" else r.opt_or_stem_opt
-            rows.append(
-                {
-                    "List": program,
-                    "Year": "2003–2019 total" if cumulative else str(int(r.calendar_year)),
-                    "Rank": int(r.rank),
-                    "Students": None if pd.isna(count) else int(count),
-                    "OPT": None if cumulative or program == "CPT" else r.opt,
-                    "STEM OPT": None if cumulative or program == "CPT" else r.stem_opt,
-                    "ICE name": r.sevp_name,
-                }
-            )
-    if not rows:
+    return style_fig(fig, title, height=300)
+
+
+def render_students(se: StudentEmployment, refs: dict[str, pd.DataFrame]) -> None:
+    st.caption(
+        "Source: ICE SEVP top-200 employer lists, by calendar year. CPT and OPT are work "
+        "permissions students hold themselves, not employer sponsorship. ICE names only its "
+        "200 largest employers per list and published none for 2020–2023."
+    )
+    if not se.listed:
         st.markdown(
-            "This employer is **not on any ICE top-200 list**, so there is no "
-            "employer-level CPT or OPT data. Most employers are never listed, so this is not "
-            "evidence that it doesn't hire students."
+            "This company is **not on any of ICE's top-200 CPT or OPT lists**, so there are "
+            "no company-level student counts. Most companies are never listed, so this does "
+            "not mean it doesn't employ international students."
         )
     else:
+        cpt = annual_series(se, "cpt")
+        opt = annual_series(se, "opt")
+        c1, c2 = st.columns(2)
+        if cpt["listed"].any():
+            c1.plotly_chart(
+                _list_chart(cpt, [("students", "CPT", APPROVED)], "Internships (CPT)"),
+                width="stretch",
+                config=ui.CHART_CONFIG,
+            )
+        else:
+            c1.markdown("**Internships (CPT)**")
+            c1.caption("Not on any yearly CPT list.")
+        if opt["listed"].any():
+            split = opt.loc[opt["listed"], ["opt", "stem_opt"]].notna().all().all()
+            bars = (
+                [("opt", "OPT", APPROVED), ("stem_opt", "STEM OPT", ACCENT)]
+                if split
+                else [("students", "OPT and STEM OPT", APPROVED)]
+            )
+            c2.plotly_chart(
+                _list_chart(opt, bars, "OPT and STEM OPT"), width="stretch", config=ui.CHART_CONFIG
+            )
+            if split:
+                c2.caption(
+                    "A student can be on OPT and then STEM OPT in the same year, so the two "
+                    "bars can overlap and are not added together."
+                )
+        else:
+            c2.markdown("**OPT and STEM OPT**")
+            c2.caption("Not on any yearly OPT list.")
+
+        rows = []
+        for program, series in (("CPT", cpt), ("OPT and STEM OPT", opt)):
+            for r in series.loc[series["listed"]].itertuples():
+                rows.append(
+                    {
+                        "List": program,
+                        "Year": str(r.year),
+                        "Rank in top 200": f"#{int(r.rank)}",
+                        "Students": int(r.students),
+                        "OPT": None if pd.isna(r.opt) else int(r.opt),
+                        "STEM OPT": None if pd.isna(r.stem_opt) else int(r.stem_opt),
+                    }
+                )
+        if se.opt_cumulative:
+            c = se.opt_cumulative
+            rows.append(
+                {
+                    "List": "OPT, all years",
+                    "Year": "2003–2019 total",
+                    "Rank in top 200": f"#{c.rank}",
+                    "Students": c.students,
+                    "OPT": None,
+                    "STEM OPT": None,
+                }
+            )
         table = pd.DataFrame(rows)
-        # Dashes, not "None", where ICE gives no count.
-        for col in ("Students", "OPT", "STEM OPT"):
+        for col in ("Students", "OPT", "STEM OPT"):  # dashes where ICE gives no count
             table[col] = [f"{v:,.0f}" if pd.notna(v) else "–" for v in table[col]]
-        st.dataframe(
-            table,
-            hide_index=True,
-            width="stretch",
-            column_config={
-                "Rank": st.column_config.NumberColumn(format="%d", width="small"),
-            },
-        )
+        st.dataframe(table, hide_index=True, width="stretch")
         st.caption(
-            "ICE reports brand names (for example 'Amazon') that can span several legal "
-            "entities; VisaLens links them by name. The cumulative list has no yearly counts."
+            "Matched from ICE's name"
+            + ("s" if len(se.ice_names) > 1 else "")
+            + f": {', '.join(se.ice_names)}. ICE uses brand names that can cover several "
+            "legal entities. The 2003–2019 total is a separate list and is never mixed with "
+            "the yearly counts."
         )
     nat = refs["national"]
     if not nat.empty:
-        last = nat.iloc[-1]
-        st.caption(
-            f"For scale, in {int(last.calendar_year)} ICE counted {fmt_int(last.opt)} OPT, "
-            f"{fmt_int(last.stem_opt)} STEM OPT and {fmt_int(last.cpt)} CPT authorizations "
-            "nationally (all employers)."
-        )
+        with st.expander("Nationwide CPT and OPT trends"):
+            fig = go.Figure()
+            for col, name, color in (
+                ("cpt", "CPT", APPROVED),
+                ("opt", "OPT", ACCENT),
+                ("stem_opt", "STEM OPT", MUTED),
+            ):
+                fig.add_scatter(
+                    x=nat["calendar_year"],
+                    y=nat[col],
+                    name=name,
+                    mode="lines+markers",
+                    line=dict(color=color, width=2.5),
+                )
+            fig.update_layout(yaxis_title="Authorizations", xaxis=dict(dtick=2))
+            st.plotly_chart(
+                style_fig(fig, "All employers, by calendar year", height=300),
+                width="stretch",
+                config=ui.CHART_CONFIG,
+            )
+            st.caption(
+                "ICE SEVIS by the Numbers: work authorizations for all students nationwide. "
+                "For context only; not comparable to one company's counts."
+            )
 
 
 def render_sources(meta: dict) -> None:

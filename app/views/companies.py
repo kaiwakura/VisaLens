@@ -1,7 +1,8 @@
 """Company search (homepage) and the company page.
 
-Company page order: name and search, personal filters, the three result cards, key
-numbers, collapsed explanations, then detailed charts and records.
+Company page order: name and search, international student employment (CPT, OPT), the
+personal filters, then Career Compatibility, H-1B Sponsorship Outlook and Green Card
+Sponsorship, collapsed explanations, and detailed records (Student Employment first).
 """
 
 from __future__ import annotations
@@ -17,11 +18,9 @@ from ui import esc, fmt_int, fmt_place, fmt_prob, get_store
 from visalens.analytics.company import uscis_yearly
 from visalens.analytics.grades import (
     Grade,
-    HiringHistory,
+    StudentEvidence,
     career_grade,
-    hiring_history,
     outlook_grade,
-    plain_summary,
     student_evidence,
 )
 from visalens.analytics.occupations import (
@@ -33,6 +32,7 @@ from visalens.analytics.occupations import (
 )
 from visalens.analytics.plain_language import GLOSSARY, plain_factor
 from visalens.analytics.store import AppStore
+from visalens.analytics.students import student_employment
 from visalens.data.employer_names import readable_name
 
 # Label -> entity id, one click straight to a company page.
@@ -84,7 +84,9 @@ def _use_example() -> None:
 # --- homepage ------------------------------------------------------------------------------
 def render_home(store: AppStore) -> None:
     st.markdown(
-        '<div class="vl-hero"><h1>Find companies that<br>sponsor work visas</h1></div>',
+        '<div class="vl-hero"><h1>Find companies that<br>hire international students</h1>'
+        "<p>See where students have worked on CPT internships and OPT, how well a company "
+        "fits your field, and its H-1B and green card sponsorship record.</p></div>",
         unsafe_allow_html=True,
     )
     _, mid, _ = st.columns([1, 5, 1])
@@ -97,12 +99,14 @@ def render_home(store: AppStore) -> None:
         else:
             with st.expander("What does VisaLens show?"):
                 st.markdown(
-                    "- **Sponsorship Outlook (A–F):** how likely the company is to sponsor "
-                    "new H-1B workers next year, from a machine learning forecast.\n"
-                    "- **Student Hiring History:** public records of international students "
-                    "working there (CPT, OPT) and green card sponsorship for F-1 graduates.\n"
+                    "- **International Student Employment:** how many students worked there "
+                    "on CPT internships and OPT / STEM OPT, from ICE records.\n"
                     "- **Career Compatibility (A–F):** how much of its H-1B hiring is in "
-                    "your major or job's field.\n\n"
+                    "your major or job's field.\n"
+                    "- **H-1B Sponsorship Outlook (A–F):** a machine learning forecast of "
+                    "whether it will file new H-1B petitions next year.\n"
+                    "- **Green Card Sponsorship:** green card applications filed for former "
+                    "F-1 students.\n\n"
                     "Built on official U.S. government data. Free, no sign-up."
                 )
 
@@ -237,53 +241,63 @@ def career_for(store: AppStore, eid: str, socs: dict[str, str]) -> tuple[Grade, 
     return career_grade(by_year, total, years, percentile), years
 
 
-def _learn_more(
-    outlook: Grade, history: HiringHistory, career: Grade, years: tuple[int, ...]
-) -> dict[str, str]:
-    """Short explanations for each card's collapsed "Learn more" section."""
+STUDENTS_MORE = (
+    "<p><b>CPT</b> lets students work during their degree, usually in internships. "
+    "<b>OPT</b> lets graduates work for up to 12 months, and <b>STEM OPT</b> adds 24 "
+    "months for STEM degrees.</p>"
+    "<p>Counts are students ICE recorded working for this company in that calendar year. "
+    "ICE names only its top 200 employers per list, for 2017, 2018, 2019 and 2024 (none "
+    "for 2020–2023). A year without a listing is unknown, not zero.</p>"
+    "<p>This is past employment, not a current policy. Check the job posting or ask the "
+    "recruiter whether a role accepts CPT or OPT. There is no grade here: public records "
+    "cover too few companies, and not being listed never counts against one.</p>"
+)
+
+
+def _learn_more(career: Grade, outlook: Grade, years: tuple[int, ...]) -> dict[str, str]:
+    """Short explanations for each section's collapsed "Learn more"."""
     period = f"FY{years[0]}–FY{years[-1]}" if years else "recent years"
-    outlook_html = (
-        f"<p><b>{esc(outlook.label)}.</b> {esc(outlook.detail)}</p>"
-        "<p>A machine learning model (XGBoost) trained on past USCIS and Department of Labor "
-        "filings. Grades: A 85%+, B 65–85%, C 40–65%, D 15–40%, F under 15%.</p>"
-        "<p>It forecasts the company's filings, not your chance of being hired. See "
-        "“What's driving this prediction?” below.</p>"
-    )
-    history_html = "".join(
-        f"<p>{ui.status_pill(i.status, i.years)}<br>{esc(i.text)}</p>" for i in history.indicators
-    ) + (
-        "<p>ICE names only its top 200 employers per list (2017–2019 and 2024; none for "
-        "2020–2023). No letter grade: public records cover few companies, and not being "
-        "listed never counts against one.</p>"
-    )
     career_html = (
         (f"<p>{esc(career.detail)}</p>" if career.detail else "")
         + f"<p>Compares the company's H-1B job filings (certified LCAs) in {period} with "
         "the career fields linked to your major or job. It weighs the share in your field "
         "(adjusted for small numbers), how many it files compared with other companies, "
         "and whether it filed every year. Needs at least 10 filings.</p>"
-        "<p>LCAs are filings, not hires or job openings.</p>"
+        "<p>No public data reports internships by field, so this grade uses full-time H-1B "
+        "filings. LCAs are filings, not hires or job openings.</p>"
     )
-    return {"outlook": outlook_html, "history": history_html, "career": career_html}
+    outlook_html = (
+        f"<p><b>{esc(outlook.label)}.</b> {esc(outlook.detail)}</p>"
+        "<p>A machine learning model (XGBoost) trained on past USCIS and Department of Labor "
+        "filings. Grades: A 85%+, B 65–85%, C 40–65%, D 15–40%, F under 15%.</p>"
+        "<p>It forecasts the company's filings, not your chance of being hired. See "
+        "“What's driving the H-1B forecast?” below.</p>"
+    )
+    green_html = (
+        "<p>PERM labor certification is the first step of most employer-sponsored green "
+        "cards. These are applications for workers who were on an F-1 student visa when "
+        "filed, so they show sponsorship of former international students.</p>"
+        "<p>The F-1 field exists only in FY2015–FY2024 filings. FY2022 and later count as "
+        "recent. Applications are not completed green cards, and many graduates move to "
+        "H-1B first.</p>"
+    )
+    return {
+        "career": career_html,
+        "outlook": outlook_html,
+        "green": green_html,
+    }
 
 
-def render_results_cards(
-    store: AppStore, eid: str, pred: dict | None, filters: dict
-) -> HiringHistory:
+def _outlook(pred: dict | None) -> Grade:
     outlook = outlook_grade(pred["probability"] if pred else None)
-    if pred:
-        basis = pred["confidence"].replace("history", "filing history")
-        outlook = replace(
-            outlook,
-            note=f"forecast chance of new H-1B filings in FY{pred['target_year']}",
-            extra=f"Based on {'an' if basis[0] in 'aeiou' else 'a'} {basis}",
-        )
-    sevp = store.sevp(eid)
-    history = hiring_history(student_evidence(sevp["cpt"], sevp["opt"], store.perm_f1(eid)))
-    career, years = career_for(store, eid, filters["socs"])
-    ui.grade_cards(outlook, history, career, _learn_more(outlook, history, career, years))
-    ui.summary_box(plain_summary(outlook, history))
-    return history
+    if not pred:
+        return outlook
+    basis = pred["confidence"].replace("history", "filing history")
+    return replace(
+        outlook,
+        note=f"forecast chance of new H-1B filings in FY{pred['target_year']}",
+        extra=f"Based on {'an' if basis[0] in 'aeiou' else 'a'} {basis}",
+    )
 
 
 def render_factors(pred: dict | None, name: str) -> None:
@@ -324,32 +338,41 @@ def render_company(store: AppStore, eid: str) -> None:
     meta = store.meta
     name = readable_name(ent["display_name"])
     pred = store.prediction(eid)
+    sevp = store.sevp(eid)
+    se = student_employment(sevp["cpt"], sevp["opt"])
+    ev: StudentEvidence = student_evidence(sevp["cpt"], sevp["opt"], store.perm_f1(eid))
 
     render_header(ent)
+    ui.student_section(se, STUDENTS_MORE)
     filters = render_filters(refs)
-    render_results_cards(store, eid, pred, filters)
-
-    first, last = (int(x) for x in meta["uscis_years"].replace("FY", "").split("-"))
-    rows = store.by_entity("uscis_yearly", eid)
-    yearly = uscis_yearly(rows.drop(columns="entity_id"), range(first, last + 1))
-    details.render_key_numbers(yearly, store.by_entity("perm_employees", eid, order="entity_id"))
+    career, years = career_for(store, eid, filters["socs"])
+    outlook = _outlook(pred)
+    ui.grade_cards(career, outlook, ev, _learn_more(career, outlook, years))
 
     c1, c2 = st.columns(2)
-    with c1.expander("What's driving this prediction?"):
+    with c1.expander("What's driving the H-1B forecast?"):
         render_factors(pred, name)
     with c2.expander("What do these terms mean?"):
         st.markdown("\n".join(f"- **{k}:** {v}" for k, v in GLOSSARY.items()))
 
     st.markdown('<div class="vl-section">Detailed records</div>', unsafe_allow_html=True)
-    tabs = st.tabs(["H-1B history", "Jobs & salaries", "Green cards", "CPT & OPT", "Sources"])
+    tabs = st.tabs(
+        ["Student Employment", "H-1B Sponsorship", "Jobs & Salaries", "Green Cards", "Sources"]
+    )
     with tabs[0]:
-        details.render_uscis(yearly, store.by_entity("uscis_states", eid))
+        details.render_students(se, refs)
     with tabs[1]:
-        details.render_lca(store, eid, filters)
+        first, last = (int(x) for x in meta["uscis_years"].replace("FY", "").split("-"))
+        rows = store.by_entity("uscis_yearly", eid)
+        yearly = uscis_yearly(rows.drop(columns="entity_id"), range(first, last + 1))
+        details.render_key_numbers(
+            yearly, store.by_entity("perm_employees", eid, order="entity_id")
+        )
+        details.render_uscis(yearly, store.by_entity("uscis_states", eid))
     with tabs[2]:
-        details.render_perm(store, eid, filters)
+        details.render_lca(store, eid, filters)
     with tabs[3]:
-        details.render_opt(store, eid, refs)
+        details.render_perm(store, eid, filters)
     with tabs[4]:
         details.render_sources(meta)
     aliases = store.aliases(eid)

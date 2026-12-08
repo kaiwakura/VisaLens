@@ -175,14 +175,34 @@ variants merged). Rules are described in `docs/learning_guide.md` §2 and tested
 `tests/test_entity_matching.py`. Precision and recall of the merges have not been
 measured against a labelled sample; that is on the roadmap.
 
-## 7. Company grades
+## 7. Company page results
 
-Each company page leads with three separate results. They answer different questions and
-are never combined. Code: `src/visalens/analytics/grades.py`; tests:
-`tests/test_grades.py`.
+Each company page shows four separate results, in this order: international student
+employment, career compatibility, the H-1B sponsorship outlook and green card
+sponsorship. They answer different questions and are never combined. Code:
+`src/visalens/analytics/students.py` and `src/visalens/analytics/grades.py`; tests:
+`tests/test_students.py` and `tests/test_grades.py`.
 
-**Sponsorship outlook (A–F)** turns the calibrated forecast from section 1 into a letter.
-Bands describe the probability in plain words, so a mid-range forecast does not read as a
+**International student employment (no letter, shown first).** ICE's top-200 employer
+lists for CPT and for OPT/STEM OPT, calendar 2017, 2018, 2019 and 2024, plus the
+cumulative 2003–2019 OPT list. For each program the page shows the latest count, the
+company's rank and every year it was listed; the Student Employment tab charts the
+yearly counts. Rules:
+
+- Only published list years are shown. 2020–2023 (no lists) and years the company is
+  not listed have no bar and are labelled, never drawn as zero.
+- The cumulative list is shown separately and never added to yearly counts.
+- When ICE lists one company under two names in a year (3 employers, e.g. "SAP" and
+  "SAP America, Inc"), the counts are summed: each student has one employer name in SEVIS.
+- OPT and STEM OPT are shown side by side, not added: a student can hold both in a year.
+- Status: on a 2024 list (recent), older lists only, or not listed. The lists show past
+  employment, not whether a company accepts CPT or OPT today, and cover too few employers
+  for a letter grade.
+- National SEVIS by the Numbers totals (2007–2024) are shown as context only. They count
+  authorizations nationwide and are not compared with a company's counts.
+
+**H-1B sponsorship outlook (A–F)** turns the calibrated forecast from section 1 into a
+letter. Bands describe the probability in plain words, so a mid-range forecast does not read as a
 failure:
 
 | Grade | Card label | Full label | Forecast | Employers scored for FY2027 |
@@ -194,25 +214,14 @@ failure:
 | F | Very weak | Unlikely to keep filing | < 15% | 38,860 |
 | N/A | Not scored | Not scored | no initial petitions in the last 3 FYs | – |
 
-**International student hiring history (no letter).** Public employer-level records of
-student employment cover only some employers, so a full scale would mostly measure
-missing data. Three indicators are shown separately, each with its reporting years and
-labelled recent, historical or no public data:
+**Green card sponsorship (no letter).** PERM cases for bachelor's, master's or doctoral
+degree holders on F-1 status when filed, FY2015–FY2024 (later forms drop the field).
+FY2022+ is recent. These are sponsorship filings, not completed green cards, and not a
+share of students hired. 17,475 employers have at least one.
 
-- Internships (CPT) and OPT/STEM OPT: ICE top-200 lists for 2017–2019 and 2024 (plus the
-  cumulative 2003–2019 OPT list). 2024 is recent; earlier lists are historical.
-- Green card sponsorship records: PERM cases for bachelor's, master's or doctoral degree
-  holders on F-1 status when filed, FY2015–FY2024 (later forms drop the field). FY2022+
-  is recent. These are sponsorship filings, not completed green cards, and not a share of
-  students hired.
-
-The overall level (recent record in several sources / one source / older records only /
-not enough public information) is descriptive. Absence from a top-200 list never lowers anything.
-17,866 employers have at least one indicator.
-
-**Career compatibility (A–F)** uses certified H-1B LCAs in the last three fiscal years
-(FY2024–FY2026) for the occupations linked to the selected major (CIP-SOC crosswalk) or
-job title (O*NET):
+**Career compatibility (A–F).** No public source reports internships by field, so the
+grade uses certified H-1B LCAs in the last three fiscal years (FY2024–FY2026) for the
+occupations linked to the selected major (CIP-SOC crosswalk) or job title (O*NET):
 
 - Focus, 0.5–3 points: lower 95% Wilson bound of the share of the employer's LCAs in
   those occupations (≥ 25% = 3, ≥ 10% = 2, ≥ 3% = 1).

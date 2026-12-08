@@ -26,11 +26,12 @@ metrics = meta.get("model_metrics")
 st.markdown("# How VisaLens works")
 st.markdown(
     """
-**In plain words.** VisaLens reads public records from USCIS (H-1B petitions), the
-Department of Labor (H-1B job filings and green card cases) and ICE (student work
-records). A machine learning model (XGBoost) learns from past years which companies keep
-sponsoring, and three cards summarize each company. Nothing here predicts whether *you*
-will be hired.
+**In plain words.** Each company page starts with ICE's records of international
+students who worked there on CPT internships and OPT / STEM OPT. Then come a Career
+Compatibility grade from Department of Labor H-1B job filings, an H-1B Sponsorship
+Outlook from a machine learning model (XGBoost) trained on USCIS and Department of Labor
+records, and green card applications filed for former F-1 students. Nothing here predicts
+whether *you* will be hired or whether a company accepts CPT or OPT today.
 
 The rest of this page is the technical methodology: data, processing, model training and
 evaluation, grading rules and limitations.
@@ -87,7 +88,7 @@ SOURCES = [
         "ICE SEVP top-200 employer lists",
         "2017-2019, 2024; OPT 2003-2019 cumulative",
         "Top 200 CPT and OPT/STEM OPT employers of F-1 students",
-        "International student hiring history; CPT & OPT tab",
+        "International Student Employment section and tab",
     ),
     (
         "ICE SEVIS by the Numbers",
@@ -299,10 +300,20 @@ if imp_path.exists():
 st.markdown("## 6. Company grades")
 st.markdown(
     """
-Each company page leads with three separate results. They answer different questions and
-are never combined into one score.
+Each company page shows four separate results, in this order: international student
+employment, career compatibility, the H-1B sponsorship outlook and green card
+sponsorship. They answer different questions and are never combined into one score.
 
-**Sponsorship outlook (A to F).** A letter for the calibrated forecast in section 3. The
+**International student employment (no letter).** ICE's lists of the top 200 employers of
+F-1 students on **CPT** and on **OPT and STEM OPT**, for 2017, 2018, 2019 and 2024, plus a
+cumulative 2003-2019 OPT list. The page shows the latest count, the company's rank in the
+list and every year it was listed. ICE published no lists for 2020-2023, and a year a
+company is not listed is unknown, so neither is ever shown as zero. The cumulative list is
+shown on its own and never added to the yearly counts. Status: on a 2024 list (recent),
+older lists only, or not listed. Public lists cover too few employers for an A to F scale,
+and this is past employment, not a statement that a company accepts CPT or OPT today.
+
+**H-1B sponsorship outlook (A to F).** A letter for the calibrated forecast in section 3. The
 bands follow what the probability means in plain words, so a 49% forecast reads as "could
 go either way", not as a failing mark:
 """
@@ -324,27 +335,16 @@ st.dataframe(
 )
 st.markdown(
     """
-**International student hiring history (no letter).** Public records of student employment
-exist only for some employers, so a full A to F scale would mostly measure missing data.
-Instead each source is shown on its own, with its reporting years:
+**Green card sponsorship (no letter).** DOL PERM cases for workers with a bachelor's,
+master's or doctoral degree who were on an F-1 student visa when the case was filed
+(FY2015-FY2024; the newest form no longer records this). These are sponsorship filings,
+not finished green cards, and not a share of students hired. FY2022 or later counts as
+recent.
 
-- **Internships (CPT)** and **OPT and STEM OPT**: ICE's lists of the top 200 employers of
-  F-1 students, for 2017, 2018, 2019 and 2024 (plus a cumulative 2003-2019 OPT list).
-  ICE published no employer lists for 2020-2023. The 2024 lists count as recent; older
-  lists are labelled historical.
-- **Green card sponsorship records**: DOL PERM cases for workers with a bachelor's,
-  master's or doctoral degree who were on an F-1 student visa when the case was filed
-  (FY2015-FY2024; the newest form no longer records this). These are sponsorship filings,
-  not finished green cards, and not a share of students hired. FY2022 or later counts as
-  recent.
-
-The overall level is descriptive: recent record in several sources, recent record in one
-source, older records only, or not enough public information. Not being listed never lowers
-anything.
-
-**Career compatibility (A to F).** Uses the company's certified H-1B LCAs in the last three
-fiscal years for the occupations linked to the selected major (NCES CIP-SOC crosswalk) or
-job title (O*NET). It adds three parts:
+**Career compatibility (A to F).** No public source reports internships by field, so this
+grade uses the company's certified H-1B LCAs in the last three fiscal years for the
+occupations linked to the selected major (NCES CIP-SOC crosswalk) or job title (O*NET).
+It adds three parts:
 
 - **Focus (0.5 to 3 points):** the lower 95% Wilson bound of the share of the company's
   filings in those occupations (25%+ = 3, 10%+ = 2, 3%+ = 1). The lower bound keeps a
