@@ -248,9 +248,6 @@ STUDENTS_MORE = (
     "<p>Counts are students ICE recorded working for this company in that calendar year. "
     "ICE names only its top 200 employers per list, for 2017, 2018, 2019 and 2024 (none "
     "for 2020–2023). A year without a listing is unknown, not zero.</p>"
-    "<p>This is past employment, not a current policy. Check the job posting or ask the "
-    "recruiter whether a role accepts CPT or OPT. There is no grade here: public records "
-    "cover too few companies, and not being listed never counts against one.</p>"
 )
 
 

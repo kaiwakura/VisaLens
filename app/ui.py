@@ -15,7 +15,7 @@ import streamlit as st
 
 from visalens.analytics.grades import RECENT_PERM_YEAR, Grade, StudentEvidence, format_share
 from visalens.analytics.store import AppStore
-from visalens.analytics.students import RECENT_YEAR, StudentEmployment, listed_years
+from visalens.analytics.students import RECENT_YEAR, StudentEmployment
 from visalens.config import get_paths
 from visalens.data.employer_names import readable_name
 
@@ -399,7 +399,6 @@ def _program_block(label: str, se: StudentEmployment, program: str) -> str:
     lines = [f"#{latest.rank} of ICE's top 200 in {latest.year}"]
     if program == "opt" and latest.opt is not None and latest.stem_opt is not None:
         lines.insert(0, f"{latest.opt:,} OPT · {latest.stem_opt:,} STEM OPT")
-    lines.append(f"Listed {listed_years(se, program)}")
     if latest.year < RECENT_YEAR:
         lines.append(f"Not in the {RECENT_YEAR} top 200")
     if program == "opt" and se.opt_cumulative:
