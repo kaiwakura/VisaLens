@@ -4,6 +4,8 @@
 Search any U.S. employer and see its H-1B sponsorship outlook, its record of hiring
 international students, and how often it hires in your field.</p>
 
+<p align="center"><a href="https://visalens.streamlit.app/"><b>▶ Try the live app: visalens.streamlit.app</b></a></p>
+
 <p align="center">Version 1.0 · Python · XGBoost · SHAP · DuckDB · Streamlit</p>
 
 VisaLens is a career intelligence tool for international students. It turns official
@@ -164,7 +166,7 @@ python@3.12`) and create the environment with it.
 Run the app with the committed data (no raw downloads needed):
 
 ```bash
-git clone https://github.com/<your-username>/visalens.git && cd visalens
+git clone https://github.com/kaiwakura/visalens.git && cd visalens
 python3.12 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 streamlit run app/Home.py
